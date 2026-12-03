@@ -54,8 +54,10 @@ Cada dose precisa ser confirmada com o botão **"Dei a dose"**. Se ninguém conf
 
 ### Ajustes
 - Tema **claro**, **escuro** ou seguindo o sistema
-- Som e vibração do alarme, tocar mesmo no modo silencioso
-- Tempo dos reavisos, primeira dose padrão e opção de evitar horários de madrugada
+- Som e vibração do alarme (abre os ajustes do canal de notificação do Android)
+- Tempo do 1º e do 2º reaviso
+- Primeira dose padrão e opção de evitar horários de madrugada (22h–06h) nas sugestões
+- Status das permissões do Android, com atalho para liberar
 
 ## Tecnologias
 
@@ -63,20 +65,20 @@ Cada dose precisa ser confirmada com o botão **"Dei a dose"**. Se ninguém conf
 |---|---|
 | Linguagem | Kotlin |
 | Interface | Jetpack Compose + Material 3 (tema claro/escuro) |
-| Arquitetura | MVVM + Clean Architecture |
+| Arquitetura | MVVM + repositório |
 | Banco de dados local | Room |
-| Injeção de dependência | Hilt |
-| Alarmes | AlarmManager (`setExactAndAllowWhileIdle`) + notificações em tela cheia |
-| Reagendamento após reinício | BroadcastReceiver de `BOOT_COMPLETED` |
+| Injeção de dependência | Manual (`AppContainer`) |
+| Alarmes | AlarmManager (`setExactAndAllowWhileIdle`) + notificação insistente e tela cheia |
+| Reagendamento após reinício | BroadcastReceiver de `BOOT_COMPLETED`, troca de hora e fuso |
 | Preferências | DataStore |
-| Exportação | Geração de PDF nativa do Android |
+| Exportação | `PdfDocument` nativo do Android + compartilhamento via `FileProvider` |
 
 ## Permissões do Android
 
 | Permissão | Para quê |
 |---|---|
 | `POST_NOTIFICATIONS` | Mostrar os lembretes (Android 13+) |
-| `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` | Tocar o alarme no minuto certo |
+| `SCHEDULE_EXACT_ALARM` | Tocar o alarme no minuto certo (no Android 14+ é liberada nos ajustes do sistema; o app mostra o atalho) |
 | `USE_FULL_SCREEN_INTENT` | Abrir o alarme em tela cheia com o celular bloqueado |
 | `RECEIVE_BOOT_COMPLETED` | Reagendar os alarmes quando o celular reinicia |
 | `VIBRATE` | Vibrar junto com o alarme |
@@ -86,7 +88,7 @@ Os dados ficam **apenas no aparelho**. O app não pede conta, não exige interne
 ## Requisitos
 
 - Android 8.0 (API 26) ou superior
-- Para compilar: Android Studio (versão estável mais recente) e JDK 17
+- Para compilar: Android Studio (versão estável recente) ou JDK 17+ com o Android SDK (API 35)
 
 ## Como rodar o projeto
 
@@ -98,17 +100,37 @@ cd meu-remedio
 
 Ou abra a pasta no Android Studio e clique em **Run**.
 
+Para rodar os testes de unidade:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+## Estrutura do projeto
+
+```
+app/src/main/java/com/projetonirvana/meuremedio/
+├── MeuRemedioApp.kt        # Application + AppContainer (dependências)
+├── alarm/                  # AlarmManager, notificações e receivers (alarme, "Dei a dose", reinício)
+├── data/                   # Room (pessoas, remédios, doses), DataStore e repositório
+├── domain/Schedule.kt      # Sugestão de horários, geração das doses, status e reavisos
+├── ui/                     # Telas em Compose: início, pessoa, remédio, histórico, ajustes e alarme
+└── util/Format.kt          # Datas, horários e idade em português
+```
+
 ## Roadmap
 
-- [ ] Cadastro de pessoas e remédios
-- [ ] Sugestão e edição de horários
-- [ ] Alarme, notificações e reavisos
-- [ ] Confirmação de dose e registro
-- [ ] Relatório por remédio (dashboard)
-- [ ] Histórico por pessoa com filtros
-- [ ] Exportação em PDF
-- [ ] Tema claro e escuro
+- [x] Cadastro de pessoas e remédios
+- [x] Sugestão e edição de horários
+- [x] Alarme, notificações e reavisos
+- [x] Confirmação de dose e registro
+- [x] Relatório por remédio (dashboard)
+- [x] Histórico por pessoa com filtros
+- [x] Exportação em PDF
+- [x] Tema claro e escuro
+- [ ] Testes em aparelhos reais (Android 8 a 15)
 - [ ] Backup e restauração dos dados
+- [ ] Publicação na Play Store
 
 ## Aviso importante
 
