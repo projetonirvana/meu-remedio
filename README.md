@@ -85,6 +85,28 @@ Cada dose precisa ser confirmada com o botão **"Dei a dose"**. Se ninguém conf
 
 Os dados ficam **apenas no aparelho**. O app não pede conta, não exige internet e não envia informações para servidores.
 
+## Download
+
+O APK é gerado automaticamente pelo GitHub Actions:
+
+- **Releases:** a última versão fica em [Releases](https://github.com/projetonirvana/meu-remedio/releases), com link direto para baixar no celular.
+- **Cada commit na `main`:** o APK também fica como artefato na aba [Actions](https://github.com/projetonirvana/meu-remedio/actions).
+
+Para publicar uma nova Release, faça um commit na `main` com `[release]` na mensagem (ex.: `v1.0.1 [release]`) ou crie uma tag `v*`.
+
+### Assinatura do APK
+
+Para que uma versão nova instale por cima da anterior, todas precisam ser assinadas com a mesma chave. Configure estes *secrets* no repositório (Settings → Secrets and variables → Actions):
+
+| Secret | Conteúdo |
+|---|---|
+| `KEYSTORE_BASE64` | Arquivo `.jks` em base64 (`base64 -w0 release.jks`) |
+| `KEYSTORE_PASSWORD` | Senha da keystore |
+| `KEY_ALIAS` | Alias da chave |
+| `KEY_PASSWORD` | Senha da chave |
+
+Sem esses secrets, o APK é assinado com uma chave de debug, que muda a cada build. Nesse caso, para atualizar é preciso desinstalar a versão anterior (o que apaga os dados do app).
+
 ## Requisitos
 
 - Android 8.0 (API 26) ou superior
